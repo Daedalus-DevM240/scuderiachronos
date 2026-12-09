@@ -25,7 +25,7 @@ async def main() -> None:
 
     config = uvicorn.Config(app, host="0.0.0.0", port=settings.PORT, log_level="warning")
     server = uvicorn.Server(config)
-    print(f"[HUD] Interfaz Ferrari-Rolex disponible en http://localhost:{settings.PORT}")
+    print(f"[HUD] Interfaz Ferrari disponible en http://localhost:{settings.PORT}")
     await server.serve()
 
 
