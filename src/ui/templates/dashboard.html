@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SCUDERIA CHRONOS // TELEMETRY HUD</title>
+    <style>
+        :root {
+            --rosso-corsa: #D40000;
+            --giallo-modena: #FFCC00;
+            --rolex-gold: #D4AF37;
+            --rolex-emerald: #006039;
+            --carbon-dark: #0B0C0E;
+            --carbon-panel: #14161A;
+            --steel-bezel: #2C3038;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, monospace; }
+        body {
+            background-color: var(--carbon-dark);
+            background-image: radial-gradient(#1f2229 1px, transparent 1px);
+            background-size: 12px 12px;
+            color: #F2F4F8;
+            padding: 20px;
+        }
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--rosso-corsa);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #FFF;
+        }
+        .brand-title span { color: var(--rosso-corsa); }
+        .rolex-badge {
+            border: 1px solid var(--rolex-gold);
+            background: linear-gradient(145deg, #004225, #006039);
+            color: var(--rolex-gold);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+        }
+        .grid-cockpit {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 960px) {
+            .grid-cockpit { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: var(--carbon-panel);
+            border: 1px solid var(--steel-bezel);
+            border-top: 3px solid var(--rosso-corsa);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+        }
+        .panel-gold { border-top-color: var(--rolex-gold); }
+        .panel-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8E96A4;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .chronograph-dial {
+            width: 260px;
+            height: 260px;
+            margin: 10px auto;
+            border-radius: 50%;
+            border: 8px solid #1E2126;
+            box-shadow: 0 0 0 3px var(--rolex-gold), inset 0 0 30px #000;
+            background: radial-gradient(circle, #181B20 40%, #090A0C 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .tachymeter-ring {
+            position: absolute;
+            top: 8px;
+            font-size: 0.65rem;
+            color: var(--rolex-gold);
+            letter-spacing: 2px;
+        }
+        .rpm-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--giallo-modena);
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
+        }
+        .rpm-unit { font-size: 0.75rem; color: #AAA; letter-spacing: 2px; }
+        .sub-dials {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .sub-dial {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid var(--rolex-gold);
+            background: #0D0E11;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+        .sub-dial strong { color: #FFF; font-size: 0.9rem; }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #22262E;
+            font-size: 0.9rem;
+        }
+        .metric-val { font-weight: bold; color: var(--giallo-modena); }
+        .crypto-card {
+            background: #0F1115;
+            border-left: 3px solid var(--rolex-gold);
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pos { color: #00E676; }
+        .neg { color: #FF1744; }
+    </style>
+</head>
+<body>
+    <div class="hud-header">
+        <div class="brand-title">SCUDERIA <span>CHRONOS</span> // TELEMETRY</div>
+        <div class="rolex-badge">COSMOGRAPH PERPETUAL • {{ location }}</div>
+    </div>
+
+    <div class="grid-cockpit">
+        <div class="panel">
+            <div class="panel-title"><span>FÍSICA & GEODESIA</span><span id="feed-status">LIVE</span></div>
+            <div class="metric-row"><span>Latitud</span><span class="metric-val" id="lat">--</span></div>
+            <div class="metric-row"><span>Longitud</span><span class="metric-val" id="lon">--</span></div>
+            <div class="metric-row"><span>Altitud Geodésica</span><span class="metric-val" id="alt">--</span></div>
+            <div class="metric-row"><span>Gravedad Local (g)</span><span class="metric-val" id="grav">--</span></div>
+            <div class="metric-row"><span>Parámetro Coriolis</span><span class="metric-val" id="coriolis">--</span></div>
+            <div class="metric-row"><span>Punto de Rocío</span><span class="metric-val" id="dew">--</span></div>
+            <div class="metric-row"><span>Radiación Solar</span><span class="metric-val" id="solar">--</span></div>
+            <div class="metric-row"><span>Índice UV</span><span class="metric-val" id="uv">--</span></div>
+        </div>
+
+        <div class="panel panel-gold" style="text-align:center;">
+            <div class="panel-title"><span>DENSIDAD AERODINÁMICA (ISA)</span><span id="utc-clock">--:--:--</span></div>
+            <div class="chronograph-dial">
+                <div class="tachymeter-ring">UNITS PER HOUR • TACHYMETER</div>
+                <div class="rpm-value" id="air-density">1.225</div>
+                <div class="rpm-unit">KG/M³ AIR DENSITY</div>
+                <div class="sub-dials">
+                    <div class="sub-dial"><span>TEMP</span><strong id="temp">--°</strong></div>
+                    <div class="sub-dial"><span>HUM</span><strong id="hum">--%</strong></div>
+                    <div class="sub-dial"><span>HPA</span><strong id="press">--</strong></div>
+                </div>
+            </div>
+            <div style="margin-top:15px; font-size:0.85rem; color:#AAA;">
+                Viento: <strong style="color:#FFF;" id="wind">-- km/h</strong> | Relación ISA: <strong style="color:var(--giallo-modena);" id="isa">--%</strong>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title"><span>MERCADOS & LIQUIDEZ</span><span>14H CYCLE</span></div>
+            <div id="crypto-list">Cargando telemetría financiera...</div>
+        </div>
+    </div>
+
+    <script>
+        function renderCryptoList(markets) {
+            const list = document.getElementById('crypto-list');
+            list.replaceChildren();
+
+            if (!Array.isArray(markets) || markets.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.color = '#8E96A4';
+                empty.style.fontSize = '0.85rem';
+                empty.textContent = 'Sin datos de mercado disponibles.';
+                list.appendChild(empty);
+                return;
+            }
+
+            markets.forEach(c => {
+                const chg = Number(c.price_change_percentage_24h || 0);
+                const price = Number(c.current_price || 0);
+
+                const card = document.createElement('div');
+                card.className = 'crypto-card';
+
+                const left = document.createElement('div');
+                const symEl = document.createElement('strong');
+                symEl.textContent = String(c.symbol || '').toUpperCase();
+                const nameEl = document.createElement('div');
+                nameEl.style.fontSize = '0.75rem';
+                nameEl.style.color = '#777';
+                nameEl.textContent = String(c.name || '');
+                left.append(symEl, nameEl);
+
+                const right = document.createElement('div');
+                right.style.textAlign = 'right';
+                const priceEl = document.createElement('strong');
+                priceEl.textContent = '$' + price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const chgEl = document.createElement('div');
+                chgEl.className = chg >= 0 ? 'pos' : 'neg';
+                chgEl.style.fontSize = '0.8rem';
+                chgEl.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+                right.append(priceEl, chgEl);
+
+                card.append(left, right);
+                list.appendChild(card);
+            });
+        }
+
+        async function updateTelemetry() {
+            try {
+                const res = await fetch('/api/telemetry');
+                if (!res.ok) return;
+                const data = await res.json();
+                const geo = data.physics.geodesy;
+                const atm = data.physics.atmosphere;
+
+                document.getElementById('feed-status').textContent =
+                    data.physics.weather_source === 'live' ? 'LIVE' : 'FALLBACK';
+                document.getElementById('utc-clock').textContent = data.physics.timestamp_utc;
+                document.getElementById('lat').textContent = geo.latitude + '°';
+                document.getElementById('lon').textContent = geo.longitude + '°';
+                document.getElementById('alt').textContent = geo.altitude_m + ' m';
+                document.getElementById('grav').textContent = geo.local_gravity_ms2 + ' m/s²';
+                document.getElementById('coriolis').textContent = geo.coriolis_1e5_s + ' ×10⁻⁵ s⁻¹';
+                document.getElementById('dew').textContent = atm.dew_point_c + ' °C';
+                document.getElementById('solar').textContent = atm.solar_radiation_wm2 + ' W/m²';
+                document.getElementById('uv').textContent = atm.uv_index;
+
+                document.getElementById('air-density').textContent = atm.air_density_kgm3;
+                document.getElementById('temp').textContent = atm.temp_c + '°';
+                document.getElementById('hum').textContent = atm.humidity_pct + '%';
+                document.getElementById('press').textContent = Math.round(atm.pressure_hpa);
+                document.getElementById('wind').textContent = atm.wind_speed_kmh + ' km/h (' + atm.wind_dir_deg + '°)';
+                document.getElementById('isa').textContent = atm.isa_density_ratio_pct + '%';
+
+                renderCryptoList(data.markets);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        updateTelemetry();
+        setInterval(updateTelemetry, 30000);
+    </script>
+</body>
+</html>
