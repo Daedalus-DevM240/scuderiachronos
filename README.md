@@ -19,20 +19,16 @@ Separates secrets and runtime settings via environment variables, pins Python de
 
 (Note: Because the internal contents of main.py, src/core, src/services, and src/ui are not shown in the screenshot, specific protocol names, alert triggers, and notification channels reflect the visible directory layout rather than confirmed source code.)
 
-Architecture Tree
-Plaintext
-mi_proyecto_web3/
-├── .github/                  # Workflows, automation, and repository rules
-├── .venv/                    # Isolated Python virtual environment (WSL2 Ubuntu)
-├── dbank/                    # Data bank / protocol or state data directory/submodule
+proyecto/
 ├── src/
-│   ├── __init__.py           # Package initializer
-│   ├── core/                 # Core domain logic, alert rules, and run-loop control
-│   ├── services/             # External data fetchers, RPC/API clients, and alert senders
-│   └── ui/                   # Display, formatting, or interface modules
-├── .env                      # Local runtime secrets and environment variables (gitignored)
-├── .env.example              # Template of required environment variables
-├── .gitignore                # Ignored files and build/cache artifacts
-├── LICENSE                   # Repository license
-├── main.py                   # Primary application entry point
-└── requirements.txt          # Python package dependencies
+│   ├── __init__.py
+│   ├── core/
+│   ├── services/
+│   └── ui/
+├── .env.example
+├── .gitignore
+├── LICENSE
+├── main.py
+└── requirements.txt
+
+
